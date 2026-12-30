@@ -1,0 +1,37 @@
+name: Build EXEs
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install PyInstaller
+        run: pip install pyinstaller
+
+      - name: Build Tetris
+        run: pyinstaller --onefile --noconsole --name Tetris tetris.py
+
+      - name: Build Tri v Ryad
+        run: pyinstaller --onefile --noconsole --name TriVRyad tri_v_ryad.py
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Games-EXE
+          path: |
+            dist/Tetris.exe
+            dist/TriVRyad.exe
+          if-no-files-found: error
